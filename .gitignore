@@ -1,6 +1,8 @@
 config.ini
 router_tool.log
 diagnostics.txt
+agent_guard.log
+agent_heartbeat.txt
 __pycache__/
 *.pyc
 .secret*

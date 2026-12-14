@@ -10,7 +10,7 @@
     set AGENT_KEY=xxxxx
     python router_agent.py
 """
-import json, os, socket, sys, threading, time, traceback, urllib.error, urllib.request
+import io, json, os, socket, sys, threading, time, traceback, urllib.error, urllib.request
 from datetime import datetime
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -86,6 +86,24 @@ def status_loop():
         except Exception:
             rt.log(traceback.format_exc())
         time.sleep(STATUS_EVERY)
+
+
+HEARTBEAT = os.path.join(HERE, "agent_heartbeat.txt")
+HBEAT_EVERY = 5.0
+_last_hb = [0.0]
+
+
+def heartbeat(force=False):
+    """نبضة للوكيل: الحاجب بيقراها يتأكد إن الوكيل شغّال فعلًا (مش مجرد process)."""
+    now = time.time()
+    if not force and now - _last_hb[0] < HBEAT_EVERY:
+        return
+    _last_hb[0] = now
+    try:
+        with io.open(HEARTBEAT, "w", encoding="utf-8") as f:
+            f.write("%d %.1f\n" % (os.getpid(), now))
+    except OSError:
+        pass
 
 
 def events_tail():
@@ -223,6 +241,7 @@ def main():
         print("لازم CLOUD_URL و AGENT_KEY.")
         return 2
     log("agent -> %s (كل %.1s)" % (CLOUD, INTERVAL))
+    heartbeat(True)
     threading.Thread(target=rt.speed_sampler, args=(state,), daemon=True).start()
     threading.Thread(target=status_loop, daemon=True).start()
     threading.Thread(target=rt.watchdog, args=(state,), daemon=True).start()
@@ -242,6 +261,7 @@ def main():
         try:
             resp = http_json(CLOUD + "/agent/poll", body, {"X-Agent-Key": KEY}, timeout=30)
             fails = 0
+            heartbeat()
             for c in (resp.get("commands") or []):
                 res = run_command(c)
                 try:

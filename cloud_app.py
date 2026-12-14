@@ -1,26 +1,26 @@
-# -*- coding: utf-8 -*-
+﻿# -*- coding: utf-8 -*-
 """
-نسخة السحابة (Render) من لوحة الراوتر.
+Ù†Ø³Ø®Ø© Ø§Ù„Ø³Ø­Ø§Ø¨Ø© (Render) Ù…Ù† Ù„ÙˆØ­Ø© Ø§Ù„Ø±Ø§ÙˆØªØ±.
 
-الفكرة: الراوتر على شبكة البيت، فالسيرفر السحابي مايقدرش يوصله.
-- السحابة بتخدم نفس الواجهة (PAGE) وبتخزّن آخر حالة وصلت من الوكيل المحلي.
-- وكيل محلي (router_agent.py) على جهاز المالك بيسحب الأوامر من هنا وينفّذها
-  على الراوتر ويرجّع النتيجة.
-- مفيش أي باسورد راوتر على السحابة: بيانات الدخول بتفضل على جهاز المالك بس.
+Ø§Ù„ÙÙƒØ±Ø©: Ø§Ù„Ø±Ø§ÙˆØªØ± Ø¹Ù„Ù‰ Ø´Ø¨ÙƒØ© Ø§Ù„Ø¨ÙŠØªØŒ ÙØ§Ù„Ø³ÙŠØ±ÙØ± Ø§Ù„Ø³Ø­Ø§Ø¨ÙŠ Ù…Ø§ÙŠÙ‚Ø¯Ø±Ø´ ÙŠÙˆØµÙ„Ù‡.
+- Ø§Ù„Ø³Ø­Ø§Ø¨Ø© Ø¨ØªØ®Ø¯Ù… Ù†ÙØ³ Ø§Ù„ÙˆØ§Ø¬Ù‡Ø© (PAGE) ÙˆØ¨ØªØ®Ø²Ù‘Ù† Ø¢Ø®Ø± Ø­Ø§Ù„Ø© ÙˆØµÙ„Øª Ù…Ù† Ø§Ù„ÙˆÙƒÙŠÙ„ Ø§Ù„Ù…Ø­Ù„ÙŠ.
+- ÙˆÙƒÙŠÙ„ Ù…Ø­Ù„ÙŠ (router_agent.py) Ø¹Ù„Ù‰ Ø¬Ù‡Ø§Ø² Ø§Ù„Ù…Ø§Ù„Ùƒ Ø¨ÙŠØ³Ø­Ø¨ Ø§Ù„Ø£ÙˆØ§Ù…Ø± Ù…Ù† Ù‡Ù†Ø§ ÙˆÙŠÙ†ÙÙ‘Ø°Ù‡Ø§
+  Ø¹Ù„Ù‰ Ø§Ù„Ø±Ø§ÙˆØªØ± ÙˆÙŠØ±Ø¬Ù‘Ø¹ Ø§Ù„Ù†ØªÙŠØ¬Ø©.
+- Ù…ÙÙŠØ´ Ø£ÙŠ Ø¨Ø§Ø³ÙˆØ±Ø¯ Ø±Ø§ÙˆØªØ± Ø¹Ù„Ù‰ Ø§Ù„Ø³Ø­Ø§Ø¨Ø©: Ø¨ÙŠØ§Ù†Ø§Øª Ø§Ù„Ø¯Ø®ÙˆÙ„ Ø¨ØªÙØ¶Ù„ Ø¹Ù„Ù‰ Ø¬Ù‡Ø§Ø² Ø§Ù„Ù…Ø§Ù„Ùƒ Ø¨Ø³.
 
-المتغيرات (Render):
-  PORT            — بيديه Render
-  AGENT_KEY       — مفتاح سري بين السحابة والوكيل (إجباري)
-  DASH_PASS       — باسورد اللوحة (Basic auth). إجباري للرابط العام
-  DASH_USER       — افتراضي admin
+Ø§Ù„Ù…ØªØºÙŠØ±Ø§Øª (Render):
+  PORT            â€” Ø¨ÙŠØ¯ÙŠÙ‡ Render
+  AGENT_KEY       â€” Ù…ÙØªØ§Ø­ Ø³Ø±ÙŠ Ø¨ÙŠÙ† Ø§Ù„Ø³Ø­Ø§Ø¨Ø© ÙˆØ§Ù„ÙˆÙƒÙŠÙ„ (Ø¥Ø¬Ø¨Ø§Ø±ÙŠ)
+  DASH_PASS       â€” Ø¨Ø§Ø³ÙˆØ±Ø¯ Ø§Ù„Ù„ÙˆØ­Ø© (Basic auth). Ø¥Ø¬Ø¨Ø§Ø±ÙŠ Ù„Ù„Ø±Ø§Ø¨Ø· Ø§Ù„Ø¹Ø§Ù…
+  DASH_USER       â€” Ø§ÙØªØ±Ø§Ø¶ÙŠ admin
 """
-import hashlib, hmac, http.server, json, os, secrets, sys, threading, time
+import hashlib, hmac, http.server, json, os, sys, threading, time
 from datetime import datetime
 from urllib.parse import parse_qs
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from router_tool import PAGE, VERSION, redact   # نفس الواجهة (ملف واحد للـ UI)
+from router_tool import PAGE, VERSION, redact   # Ù†ÙØ³ Ø§Ù„ÙˆØ§Ø¬Ù‡Ø© (Ù…Ù„Ù ÙˆØ§Ø­Ø¯ Ù„Ù„Ù€ UI)
 
 PORT = int(os.environ.get("PORT", "8080"))
 AGENT_KEY = (os.environ.get("AGENT_KEY") or "").strip()
@@ -31,7 +31,7 @@ SECRET = (AGENT_KEY + "|" + DASH_PASS + "|rd").encode()
 COOKIE = "rd_auth"
 
 ST = {
-    # توكن ثابت (مشتق من السر) عشان الـ restart ميكسرش صفحة مفتوحة
+    # ØªÙˆÙƒÙ† Ø«Ø§Ø¨Øª (Ù…Ø´ØªÙ‚ Ù…Ù† Ø§Ù„Ø³Ø±) Ø¹Ø´Ø§Ù† Ø§Ù„Ù€ restart Ù…ÙŠÙƒØ³Ø±Ø´ ØµÙØ­Ø© Ù…ÙØªÙˆØ­Ø©
     "token": hmac.new(SECRET, b"ui-token", hashlib.sha256).hexdigest()[:24],
     "snapshot": None, "snap_ts": 0.0,
     "speed": {"ok": False, "stale": True, "rx": 0, "tx": 0, "hist": []}, "speed_ts": 0.0,
@@ -53,7 +53,7 @@ def agent_alive():
 
 def offline_status():
     return {"router_ok": False, "ts": now_str(),
-            "error": "الوكيل المحلي مش متصل بالسحابة. اتأكد إن جهازك مفتوح وبيشغّل router_agent.py.",
+            "error": "Ø§Ù„ÙˆÙƒÙŠÙ„ Ø§Ù„Ù…Ø­Ù„ÙŠ Ù…Ø´ Ù…ØªØµÙ„ Ø¨Ø§Ù„Ø³Ø­Ø§Ø¨Ø©. Ø§ØªØ£ÙƒØ¯ Ø¥Ù† Ø¬Ù‡Ø§Ø²Ùƒ Ù…ÙØªÙˆØ­ ÙˆØ¨ÙŠØ´ØºÙ‘Ù„ router_agent.py.",
             "tech": "agent offline", "devices": [], "counts": {"online": 0, "total": 0, "blocked": 0},
             "me_ips": [], "me_macs": [], "auth": {"username": "", "has_password": False,
                                                  "logged_in": False, "router_ok": False},
@@ -72,7 +72,7 @@ def get_status():
     d["agent"] = {"online": alive, "age": age, "host": ST["agent_host"]}
     if not alive:
         d["router_ok"] = False
-        d["error"] = "الوكيل المحلي اتأخر في الرد — آخر تحديث قبل %s ثانية." % age
+        d["error"] = "Ø§Ù„ÙˆÙƒÙŠÙ„ Ø§Ù„Ù…Ø­Ù„ÙŠ Ø§ØªØ£Ø®Ø± ÙÙŠ Ø§Ù„Ø±Ø¯ â€” Ø¢Ø®Ø± ØªØ­Ø¯ÙŠØ« Ù‚Ø¨Ù„ %s Ø«Ø§Ù†ÙŠØ©." % age
         d["tech"] = "agent stale"
     return d
 
@@ -108,7 +108,7 @@ def wait_result(cid, timeout=CMD_TIMEOUT):
 
 LOGIN_HTML = r"""<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark">
-<title>دخول لوحة الراوتر</title>
+<title>Ø¯Ø®ÙˆÙ„ Ù„ÙˆØ­Ø© Ø§Ù„Ø±Ø§ÙˆØªØ±</title>
 <style>
 :root{--bg:#070b12;--card:#101828;--line:#1e2b44;--line2:#2b3d5e;--tx:#e9eff9;--mut:#8395b5;--mut2:#5c6f90;
 --acc:#4f8cff;--bad:#ff5d6e;--ok:#22c97b}
@@ -141,18 +141,18 @@ font-size:12.5px;margin-bottom:14px}
       stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="13.5" width="19" height="7" rx="2.2"/>
       <path d="M6.5 17h.01M10 17h.01"/><path d="M12 10V6.6"/><path d="M8.4 7.4a6 6 0 0 1 7.2 0"/>
       <path d="M6.1 4.6a9.5 9.5 0 0 1 11.8 0"/></svg></div>
-  <h1>لوحة تحكم الراوتر</h1>
-  <p class="sub">ده باسورد اللوحة (حماية الموقع) — مش باسورد الراوتر</p>
+  <h1>Ù„ÙˆØ­Ø© ØªØ­ÙƒÙ… Ø§Ù„Ø±Ø§ÙˆØªØ±</h1>
+  <p class="sub">Ø¯Ù‡ Ø¨Ø§Ø³ÙˆØ±Ø¯ Ø§Ù„Ù„ÙˆØ­Ø© (Ø­Ù…Ø§ÙŠØ© Ø§Ù„Ù…ÙˆÙ‚Ø¹) â€” Ù…Ø´ Ø¨Ø§Ø³ÙˆØ±Ø¯ Ø§Ù„Ø±Ø§ÙˆØªØ±</p>
   __ERR__
   <form method="POST" action="/login">
-    <label for="p">باسورد اللوحة</label>
-    <input id="p" name="pass" type="password" autocomplete="current-password" placeholder="••••••••••••" autofocus>
-    <button type="submit">دخول</button>
+    <label for="p">Ø¨Ø§Ø³ÙˆØ±Ø¯ Ø§Ù„Ù„ÙˆØ­Ø©</label>
+    <input id="p" name="pass" type="password" autocomplete="current-password" placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢" autofocus>
+    <button type="submit">Ø¯Ø®ÙˆÙ„</button>
   </form>
   <div class="note">
-    <b>ملاحظة:</b> باسورد الراوتر (admin) بتكتبه <b>جوّه اللوحة</b> في صندوق «الدخول للراوتر» —
-    ومحفوظ بالفعل فمش هيتطلب منك.<br>
-    اسم المستخدم هنا ثابت: <code>admin</code>
+    <b>Ù…Ù„Ø§Ø­Ø¸Ø©:</b> Ø¨Ø§Ø³ÙˆØ±Ø¯ Ø§Ù„Ø±Ø§ÙˆØªØ± (admin) Ø¨ØªÙƒØªØ¨Ù‡ <b>Ø¬ÙˆÙ‘Ù‡ Ø§Ù„Ù„ÙˆØ­Ø©</b> ÙÙŠ ØµÙ†Ø¯ÙˆÙ‚ Â«Ø§Ù„Ø¯Ø®ÙˆÙ„ Ù„Ù„Ø±Ø§ÙˆØªØ±Â» â€”
+    ÙˆÙ…Ø­ÙÙˆØ¸ Ø¨Ø§Ù„ÙØ¹Ù„ ÙÙ…Ø´ Ù‡ÙŠØªØ·Ù„Ø¨ Ù…Ù†Ùƒ.<br>
+    Ø§Ø³Ù… Ø§Ù„Ù…Ø³ØªØ®Ø¯Ù… Ù‡Ù†Ø§ Ø«Ø§Ø¨Øª: <code>admin</code>
   </div>
 </div></body></html>"""
 
@@ -181,7 +181,7 @@ class H(http.server.BaseHTTPRequestHandler):
             pass
 
     def _authed(self):
-        """جلسة اللوحة بكوكي موقّع (بدل نافذة Basic auth اللي بتلخبط)."""
+        """Ø¬Ù„Ø³Ø© Ø§Ù„Ù„ÙˆØ­Ø© Ø¨ÙƒÙˆÙƒÙŠ Ù…ÙˆÙ‚Ù‘Ø¹ (Ø¨Ø¯Ù„ Ù†Ø§ÙØ°Ø© Basic auth Ø§Ù„Ù„ÙŠ Ø¨ØªÙ„Ø®Ø¨Ø·)."""
         if not DASH_PASS:
             return True
         sig = hmac.new(SECRET, b"admin", hashlib.sha256).hexdigest()[:40]
@@ -193,7 +193,7 @@ class H(http.server.BaseHTTPRequestHandler):
         return False
 
     def _login_page(self, err=False):
-        html = LOGIN_HTML.replace("__ERR__", '<div class="err">الباسورد غلط. جرب تاني.</div>' if err else "")
+        html = LOGIN_HTML.replace("__ERR__", '<div class="err">Ø§Ù„Ø¨Ø§Ø³ÙˆØ±Ø¯ ØºÙ„Ø·. Ø¬Ø±Ø¨ ØªØ§Ù†ÙŠ.</div>' if err else "")
         self._send(200, html, "text/html; charset=utf-8")
 
     def _do_login(self):
@@ -245,7 +245,7 @@ class H(http.server.BaseHTTPRequestHandler):
         with LK:
             ST["agent_ts"] = time.time()
             if cid is not None:
-                ST["results"][cid] = data.get("result") or {"ok": False, "error": "رد فاضي"}
+                ST["results"][cid] = data.get("result") or {"ok": False, "error": "Ø±Ø¯ ÙØ§Ø¶ÙŠ"}
                 if len(ST["results"]) > 60:
                     for k in list(ST["results"])[:20]:
                         ST["results"].pop(k, None)
@@ -308,14 +308,14 @@ class H(http.server.BaseHTTPRequestHandler):
             return self._send(404, {"ok": False, "error": "not found"})
         if not agent_alive():
             return self._send(200, {"ok": False,
-                                    "error": "الوكيل المحلي مش متصل. شغّل router_agent.py على جهازك.",
+                                    "error": "Ø§Ù„ÙˆÙƒÙŠÙ„ Ø§Ù„Ù…Ø­Ù„ÙŠ Ù…Ø´ Ù…ØªØµÙ„. Ø´ØºÙ‘Ù„ router_agent.py Ø¹Ù„Ù‰ Ø¬Ù‡Ø§Ø²Ùƒ.",
                                     "tech": "agent offline"})
         name = p.rsplit("/", 1)[-1]
         data = self._body()
         cid = enqueue(name, data)
         res = wait_result(cid)
         if res is None:
-            return self._send(200, {"ok": False, "error": "الوكيل المحلي اتأخر في الرد.",
+            return self._send(200, {"ok": False, "error": "Ø§Ù„ÙˆÙƒÙŠÙ„ Ø§Ù„Ù…Ø­Ù„ÙŠ Ø§ØªØ£Ø®Ø± ÙÙŠ Ø§Ù„Ø±Ø¯.",
                                     "tech": "command timeout after %ss" % int(CMD_TIMEOUT)})
         return self._send(200, res)
 
@@ -331,7 +331,7 @@ def main():
     except Exception:
         pass
     if not AGENT_KEY:
-        print("!! AGENT_KEY مش متظبط — الوكيل مش هيقدر يتصل (وبنولّده عشوائي للاختبار المحلي)")
+        print("!! AGENT_KEY Ù…Ø´ Ù…ØªØ¸Ø¨Ø· â€” Ø§Ù„ÙˆÙƒÙŠÙ„ Ù…Ø´ Ù‡ÙŠÙ‚Ø¯Ø± ÙŠØªØµÙ„ (ÙˆØ¨Ù†ÙˆÙ„Ù‘Ø¯Ù‡ Ø¹Ø´ÙˆØ§Ø¦ÙŠ Ù„Ù„Ø§Ø®ØªØ¨Ø§Ø± Ø§Ù„Ù…Ø­Ù„ÙŠ)")
     print("RouterCloud v%s on 0.0.0.0:%d  (agent=%s, auth=%s)" %
           (VERSION, PORT, "on" if AGENT_KEY else "off", "on" if DASH_PASS else "off"), flush=True)
     srv = Srv(("0.0.0.0", PORT), H)
